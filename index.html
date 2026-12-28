@@ -1,107 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Conquer World — Grand Strategy</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Conquer World — Strategy Campaign</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#080f1d;--panel:#111d31;--panel2:#172740;--line:#2b405f;--gold:#e8bd62;--text:#edf3ff;--muted:#9bacc4;--blue:#5da7ff;--red:#ef6868;--green:#57c78b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{height:58px;background:#0d1729;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:500}
-.brand{font-weight:900;letter-spacing:1.3px;color:var(--gold);font-size:17px}.topstats{display:flex;gap:12px;font-size:13px;color:#dce7f7;font-weight:700}
-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:calc(100vh - 58px)}
-#map{height:calc(100vh - 58px);min-height:520px;background:#17283b}
-.sidebar{padding:15px;overflow:auto;max-height:calc(100vh - 58px);background:#0d1728;border-left:1px solid var(--line)}
-h2{font-size:19px;margin:0 0 10px}h3{font-size:12px;letter-spacing:1.2px;color:var(--gold);margin:18px 0 9px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px}
-.country{font-size:24px;font-weight:850;margin:2px 0 8px}
-.muted{color:var(--muted);line-height:1.5;font-size:13px}
-.statrow{display:flex;justify-content:space-between;padding:5px 0;color:#b8c7dc}.statrow b{color:#f4f7ff}
-button,select{background:#203653;color:white;border:1px solid #3b567b;border-radius:9px;padding:10px 11px;font-weight:700;font-size:13px}
-button{cursor:pointer}button.primary{background:#b98936;color:#101827;border-color:#d7aa58}button.danger{background:#612d39;border-color:#9e4d5c}button:disabled{opacity:.4;cursor:not-allowed}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{width:100%}
-.log{font-size:12px;line-height:1.55;color:#bdcbe0;max-height:150px;overflow:auto}.log div{padding:5px 0;border-bottom:1px solid #253650}
-.legend{display:flex;gap:12px;font-size:11px;color:#c4d1e3;margin:7px 0 12px}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101d30;color:#f4f7ff}.leaflet-popup-content{font-weight:700}
-#loading{position:absolute;z-index:400;top:72px;left:50%;transform:translateX(-50%);background:#0e1b2d;border:1px solid var(--line);padding:10px 14px;border-radius:10px;font-size:12px;color:#dce8fa}
-.smallbtn{padding:7px 9px;font-size:12px}
-@media(max-width:800px){main{display:flex;flex-direction:column}#map{height:55vh;min-height:360px}.sidebar{max-height:none;border-left:0;border-top:1px solid var(--line)}header{padding:0 10px}.brand{font-size:14px}.topstats{gap:7px;font-size:11px}}
+:root{--bg:#08111f;--panel:#101d30;--panel2:#172943;--line:#2b4262;--gold:#e7bd68;--text:#edf3ff;--muted:#9aadc7;--blue:#568dc8;--red:#bd5d67;--green:#d0a34c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{height:58px;background:#0d192b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:relative;z-index:500}
+.brand{font-size:16px;font-weight:900;letter-spacing:1.2px;color:var(--gold)}.stats{display:flex;gap:12px;font-size:13px;font-weight:750}.stats span{white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 355px;height:calc(100vh - 58px);min-height:560px}#map{height:100%;background:#14263b}
+aside{overflow:auto;padding:14px;background:#0c1728;border-left:1px solid var(--line)}
+h2{font-size:19px;margin:0 0 7px}h3{font-size:11px;letter-spacing:1.3px;color:var(--gold);margin:17px 0 8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.name{font-size:24px;font-weight:850;margin:3px 0 8px;line-height:1.15}.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:#b8c8df;font-size:13px}.row b{color:#f3f6fc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}button,select{border:1px solid #405b7d;border-radius:9px;background:#1b304b;color:white;padding:10px 8px;font-weight:750;font-size:12px}button{cursor:pointer}button.gold{background:#a77a32;border-color:#d4a953;color:#111827}button.red{background:#572b37;border-color:#8f4a58}button:disabled{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:9px 0;font-size:11px;color:#c5d1e2}.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+#log{font-size:12px;line-height:1.5;color:#c4d1e2;max-height:145px;overflow:auto}#log div{padding:5px 0;border-bottom:1px solid #263b57}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101d30;color:white}.leaflet-popup-content{font-weight:750}
+#status{position:absolute;z-index:450;top:70px;left:50%;transform:translateX(-50%);background:#102039;border:1px solid #385273;padding:9px 13px;border-radius:9px;font-size:12px;max-width:90%;text-align:center}
+@media(max-width:800px){main{display:flex;flex-direction:column;height:auto;min-height:0}#map{height:54vh;min-height:350px}aside{overflow:visible;border-left:0;border-top:1px solid var(--line)}header{padding:0 9px}.brand{font-size:13px}.stats{font-size:11px;gap:7px}}
 </style>
 </head>
 <body>
-<header>
- <div class="brand">⚔ CONQUER WORLD</div>
- <div class="topstats"><span>💰 <b id="moneyTop">1200</b></span><span>🪖 <b id="armyTop">50</b></span><span>📅 TURN <b id="turnTop">1</b></span></div>
-</header>
-<div id="loading">Loading world map…</div>
+<header><div class="brand">⚔ CONQUER WORLD</div><div class="stats"><span>💰 <b id="topMoney">1500</b></span><span>🪖 <b id="topArmy">60</b></span><span>📅 TURN <b id="topTurn">1</b></span></div></header>
+<div id="status">Loading country borders…</div>
 <main>
- <div id="map"></div>
- <aside class="sidebar">
-  <h2>Command Center</h2>
-  <p class="muted">Choose a country on the map, build your economy and expand your influence. This is a turn-based strategy prototype.</p>
-  <div class="legend"><span><i class="dot" style="background:#d6a94d"></i>Your nation</span><span><i class="dot" style="background:#4e82bd"></i>Other nations</span><span><i class="dot" style="background:#b95d64"></i>At war</span></div>
-  <div class="card">
-   <div class="muted">Selected country</div><div class="country" id="countryName">Pakistan</div>
-   <div class="statrow"><span>Capital</span><b id="capital">Islamabad</b></div>
-   <div class="statrow"><span>Owner</span><b id="owner">You</b></div>
-   <div class="statrow"><span>Army</span><b id="army">50</b></div>
-   <div class="statrow"><span>Income / turn</span><b id="income">120</b></div>
-   <div class="statrow"><span>Factories</span><b id="factories">1</b></div>
-  </div>
-  <h3>YOUR NATION</h3>
-  <div class="card">
-   <div class="statrow"><span>National treasury</span><b id="money">1200</b></div>
-   <div class="statrow"><span>Total army</span><b id="totalArmy">50</b></div>
-   <div class="statrow"><span>Countries controlled</span><b id="controlled">1</b></div>
-   <div class="statrow"><span>Research</span><b id="research">Level 1</b></div>
-  </div>
-  <h3>COUNTRY MANAGEMENT</h3>
-  <div class="actions">
-   <button class="primary" id="recruit">🪖 Recruit 10 (💰300)</button>
-   <button id="factory">🏭 Build factory (💰500)</button>
-   <button id="researchBtn">🔬 Research (💰400)</button>
-   <button id="alliance">🤝 Propose alliance</button>
-   <button class="danger" id="war">⚔ Declare war</button>
-   <button id="endTurn" class="primary">⏭ End turn</button>
-  </div>
-  <h3>CAMPAIGN REPORT</h3>
-  <div class="card"><div class="statrow"><span>Diplomatic relations</span><b id="relations">Neutral</b></div><div class="muted" id="hint">Select another country to view diplomatic options.</div></div>
-  <h3>EVENT LOG</h3><div class="card log" id="log"><div>Welcome, commander. Select a country to begin.</div></div>
-  <p class="muted">Map data loads from an online GeoJSON source. Internet connection is required for the map and border data.</p>
- </aside>
+<div id="map" aria-label="Interactive world map"></div>
+<aside>
+<h2>Command Center</h2><div class="muted">Select any country on the map. Build your nation through recruitment, industry, research and diplomacy.</div>
+<div class="legend"><span><i class="dot" style="background:#d0a34c"></i>Your country</span><span><i class="dot" style="background:#568dc8"></i>Independent</span><span><i class="dot" style="background:#bd5d67"></i>At war</span></div>
+<div class="card"><div class="muted">Selected country</div><div class="name" id="selectedName">Pakistan</div><div class="row"><span>Capital</span><b id="capital">Islamabad</b></div><div class="row"><span>Status</span><b id="owner">Your nation</b></div><div class="row"><span>Army</span><b id="army">60</b></div><div class="row"><span>Income / turn</span><b id="income">140</b></div><div class="row"><span>Factories</span><b id="factories">1</b></div></div>
+<h3>NATIONAL OVERVIEW</h3><div class="card"><div class="row"><span>Treasury</span><b id="money">1500</b></div><div class="row"><span>Total army</span><b id="totalArmy">60</b></div><div class="row"><span>Countries controlled</span><b id="controlled">1</b></div><div class="row"><span>Research level</span><b id="research">1</b></div></div>
+<h3>MANAGE YOUR COUNTRY</h3><div class="grid">
+<button class="gold" id="recruit">🪖 Recruit 10 · 300</button><button id="factory">🏭 Build factory · 500</button>
+<button id="researchBtn">🔬 Research · 400</button><button id="alliance">🤝 Offer alliance</button>
+<button class="red" id="war">⚔ Declare war</button><button class="gold" id="endTurn">⏭ End turn</button>
+</div>
+<h3>DIPLOMACY</h3><div class="card"><div class="row"><span>Selected country</span><b id="relation">Home</b></div><div class="muted" id="diplomacyText">Select another country to see diplomatic options.</div></div>
+<h3>CAMPAIGN LOG</h3><div class="card" id="log"><div>Turn 1: Your campaign has begun. Select a country.</div></div>
+<div class="muted">Prototype note: borders and map tiles are loaded from public online map data. Keep an internet connection on.</div>
+</aside>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const map=L.map('map',{worldCopyJump:true,minZoom:2}).setView([28,48],3);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:8,attribution:'&copy; OpenStreetMap'}).addTo(map);
-let featuresLayer,selected=null,turn=1,money=1200,research=1,warSet=new Set(),owned=new Set(['Pakistan']);
-const nations={Pakistan:{capital:'Islamabad',army:50,income:120,factories:1},India:{capital:'New Delhi',army:85,income:150,factories:2},China:{capital:'Beijing',army:120,income:210,factories:3},Afghanistan:{capital:'Kabul',army:26,income:55,factories:0},Iran:{capital:'Tehran',army:55,income:100,factories:1},Turkey:{capital:'Ankara',army:65,income:115,factories:1},Russia:{capital:'Moscow',army:110,income:190,factories:3},Germany:{capital:'Berlin',army:75,income:160,factories:2},France:{capital:'Paris',army:70,income:150,factories:2},United Kingdom:{capital:'London',army:68,income:145,factories:2},United States of America:{capital:'Washington, D.C.',army:130,income:240,factories:4},Japan:{capital:'Tokyo',army:60,income:155,factories:2},Saudi Arabia:{capital:'Riyadh',army:48,income:125,factories:1},Egypt:{capital:'Cairo',army:42,income:85,factories:1},Brazil:{capital:'Brasilia',army:60,income:115,factories:1}};
-let fallback={army:35,income:65,factories:0};
-function data(name){return nations[name]||fallback}
-function isOwned(name){return owned.has(name)}
-function style(f){let n=f.properties.ADMIN||f.properties.name||'Unknown';return{color:'#17263b',weight:.8,fillColor:isOwned(n)?'#d6a94d':warSet.has(n)?'#b95d64':'#4e82bd',fillOpacity:.82}}
-function log(s){let el=document.getElementById('log'),d=document.createElement('div');d.textContent='Turn '+turn+': '+s;el.prepend(d)}
-function refresh(){
- document.getElementById('money').textContent=money;document.getElementById('moneyTop').textContent=money;
- document.getElementById('armyTop').textContent=[...owned].reduce((a,n)=>a+data(n).army,0);
- document.getElementById('totalArmy').textContent=document.getElementById('armyTop').textContent;
- document.getElementById('controlled').textContent=owned.size;document.getElementById('turnTop').textContent=turn;
- if(selected){let d=data(selected);document.getElementById('countryName').textContent=selected;document.getElementById('capital').textContent=d.capital||'—';document.getElementById('owner').textContent=isOwned(selected)?'You':'Independent';document.getElementById('army').textContent=d.army;document.getElementById('income').textContent=d.income;document.getElementById('factories').textContent=d.factories;document.getElementById('relations').textContent=isOwned(selected)?'Your nation':warSet.has(selected)?'At war':'Neutral';}
- document.getElementById('research').textContent='Level '+research;
- if(featuresLayer)featuresLayer.setStyle(style);
+(function(){
+'use strict';
+const map=L.map('map',{worldCopyJump:true,minZoom:2,maxZoom:7}).setView([25,25],2.4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:8,attribution:'© OpenStreetMap'}).addTo(map);
+const capitals={'Pakistan':'Islamabad','India':'New Delhi','China':'Beijing','Afghanistan':'Kabul','Iran':'Tehran','Turkey':'Ankara','Russia':'Moscow','Germany':'Berlin','France':'Paris','United Kingdom':'London','United States of America':'Washington, D.C.','Japan':'Tokyo','Saudi Arabia':'Riyadh','Egypt':'Cairo','Brazil':'Brasilia','Italy':'Rome','Spain':'Madrid','Ukraine':'Kyiv','Canada':'Ottawa','Australia':'Canberra','Indonesia':'Jakarta','South Korea':'Seoul','North Korea':'Pyongyang','Bangladesh':'Dhaka','Nepal':'Kathmandu','Sri Lanka':'Sri Jayawardenepura Kotte','Iraq':'Baghdad','Syria':'Damascus','Israel':'Jerusalem','South Africa':'Pretoria','Nigeria':'Abuja','Ethiopia':'Addis Ababa','Mexico':'Mexico City','Argentina':'Buenos Aires'};
+const state={money:1500,turn:1,research:1,selected:'Pakistan',owned:new Set(['Pakistan']),wars:new Set(),countries:{'Pakistan':{army:60,income:140,factories:1}}};
+let layer=null,byName={};
+function country(name){if(!state.countries[name])state.countries[name]={army:30+Math.floor(name.length*2.4),income:55+name.length*4,factories:0};return state.countries[name]}
+function ownArmy(){let n=0;state.owned.forEach(x=>n+=country(x).army);return n}
+function style(f){const n=f.properties.ADMIN||f.properties.name||'Unknown';return{color:'#15263d',weight:.8,fillColor:state.owned.has(n)?'#d0a34c':state.wars.has(n)?'#bd5d67':'#568dc8',fillOpacity:.82}}
+function log(msg){const d=document.createElement('div');d.textContent='Turn '+state.turn+': '+msg;document.getElementById('log').prepend(d)}
+function render(){
+ const n=state.selected,d=country(n),owned=state.owned.has(n);
+ document.getElementById('selectedName').textContent=n;document.getElementById('capital').textContent=capitals[n]||'Not listed';
+ document.getElementById('owner').textContent=owned?'Your nation':state.wars.has(n)?'At war':'Independent';
+ document.getElementById('army').textContent=d.army;document.getElementById('income').textContent=d.income;document.getElementById('factories').textContent=d.factories;
+ document.getElementById('money').textContent=state.money;document.getElementById('topMoney').textContent=state.money;
+ document.getElementById('totalArmy').textContent=ownArmy();document.getElementById('topArmy').textContent=ownArmy();
+ document.getElementById('controlled').textContent=state.owned.size;document.getElementById('research').textContent=state.research;
+ document.getElementById('topTurn').textContent=state.turn;
+ document.getElementById('relation').textContent=owned?'Your nation':state.wars.has(n)?'At war':'Neutral';
+ document.getElementById('diplomacyText').textContent=owned?'You control this country.':state.wars.has(n)?'War is active. End your turn to resolve the campaign.':'You can propose an alliance or declare war.';
+ if(layer)layer.setStyle(style);
 }
-function choose(name,layer){selected=name;refresh();document.getElementById('hint').textContent=isOwned(name)?'This country is under your control. Manage its resources.':'Diplomacy and military actions are available for this country.';if(layer)layer.bindPopup(name).openPopup();}
-document.getElementById('recruit').onclick=()=>{if(!selected||!isOwned(selected))return alert('Select a country you control first.');if(money<300)return alert('Not enough money.');money-=300;data(selected).army+=10;log('Recruited 10 units in '+selected+'.');refresh()};
-document.getElementById('factory').onclick=()=>{if(!selected||!isOwned(selected))return alert('Select a country you control first.');if(money<500)return alert('Not enough money.');money-=500;data(selected).factories++;data(selected).income+=35;log('A factory was built in '+selected+'.');refresh()};
-document.getElementById('researchBtn').onclick=()=>{if(money<400)return alert('Not enough money.');money-=400;research++;log('Research upgraded to level '+research+'.');refresh()};
-document.getElementById('alliance').onclick=()=>{if(!selected||isOwned(selected))return alert('Select another country first.');log('Diplomatic proposal sent to '+selected+'.');document.getElementById('hint').textContent='Your proposal was sent. Diplomatic outcomes are simulated in this prototype.';};
-document.getElementById('war').onclick=()=>{if(!selected||isOwned(selected))return alert('Select another country first.');warSet.add(selected);log('A conflict began with '+selected+'. End your turn to resolve the campaign.');refresh()};
-document.getElementById('endTurn').onclick=()=>{turn++;let income=[...owned].reduce((a,n)=>a+data(n).income,0);money+=income;for(let n of warSet){let d=data(n),my=[...owned].reduce((a,x)=>a+data(x).army,0);if(my>d.army){owned.add(n);warSet.delete(n);log('Campaign victory: '+n+' joined your nation.');}else{d.army=Math.max(5,d.army-5);log('Campaign continues near '+n+'.');}}log('Treasury received '+income+' income.');refresh()};
-fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>{if(!r.ok)throw Error('map data');return r.json()}).then(gj=>{
- featuresLayer=L.geoJSON(gj,{style,onEachFeature:(f,l)=>{let n=f.properties.ADMIN||f.properties.name||'Unknown';l.on({click:()=>choose(n,l),mouseover:e=>e.target.setStyle({weight:2,color:'#f4d58a'}),mouseout:e=>featuresLayer.resetStyle(e.target)});}}).addTo(map);
- document.getElementById('loading').remove();choose('Pakistan');log('World map loaded. Select a country to play.');
-}).catch(()=>{document.getElementById('loading').textContent='Could not load borders. Check your internet connection and refresh.';});
-refresh();
+function selectCountry(n,l){state.selected=n;country(n);render();if(l)l.bindPopup(n).openPopup()}
+function spend(cost){if(state.money<cost){alert('Not enough treasury funds.');return false}state.money-=cost;return true}
+document.getElementById('recruit').onclick=()=>{if(!state.owned.has(state.selected))return alert('Select a country you control first.');if(spend(300)){country(state.selected).army+=10;log('10 army units recruited in '+state.selected+'.');render()}};
+document.getElementById('factory').onclick=()=>{if(!state.owned.has(state.selected))return alert('Select a country you control first.');if(spend(500)){const d=country(state.selected);d.factories++;d.income+=35;log('A factory was built in '+state.selected+'.');render()}};
+document.getElementById('researchBtn').onclick=()=>{if(spend(400)){state.research++;log('Research advanced to level '+state.research+'.');render()}};
+document.getElementById('alliance').onclick=()=>{if(state.owned.has(state.selected))return alert('Select another country first.');log('An alliance offer was sent to '+state.selected+'.');document.getElementById('diplomacyText').textContent='Offer sent. The other country may respond in a future diplomacy update.'};
+document.getElementById('war').onclick=()=>{if(state.owned.has(state.selected))return alert('Select another country first.');state.wars.add(state.selected);log('War declared on '+state.selected+'. End your turn to resolve the battle.');render()};
+document.getElementById('endTurn').onclick=()=>{state.turn++;let income=0;state.owned.forEach(n=>income+=country(n).income);state.money+=income;const targets=[...state.wars];targets.forEach(n=>{const enemy=country(n),army=ownArmy();if(army>enemy.army+15){state.owned.add(n);state.wars.delete(n);log('Victory! '+n+' is now under your control.')}else{enemy.army=Math.max(5,enemy.army-8);log('The campaign against '+n+' continues. Enemy forces are weakening.')}});log('National income received: '+income+'.');render()};
+fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson').then(r=>{if(!r.ok)throw new Error('Could not fetch border data');return r.json()}).then(gj=>{
+ layer=L.geoJSON(gj,{style:style,onEachFeature:(f,l)=>{const n=f.properties.ADMIN||f.properties.name||'Unknown';byName[n]=l;l.on({click:()=>selectCountry(n,l),mouseover:e=>e.target.setStyle({weight:2,color:'#f4d58b'}),mouseout:e=>layer.resetStyle(e.target)});}}).addTo(map);
+ document.getElementById('status').remove();selectCountry('Pakistan');log('World borders loaded. Choose a country to begin.');
+}).catch(()=>{document.getElementById('status').textContent='Map borders could not load. Check your internet connection, then refresh.'});
+render();
+})();
 </script>
-</body></html>
+</body>
+</html>
